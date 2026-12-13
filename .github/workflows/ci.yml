@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
+      - name: Stress suite
+        run: agent-eval run --suite suites/voice_agent_stress.yaml --out reports/latest.json
+      # Wall-clock latency moves between machines. 2000 ms is the cross-runner
+      # budget; functional regressions still fail the gate regardless of this number.
+      # Same-machine runs in the README use --max-latency-delta-ms 50.
+      - name: Regression gate
+        run: >
+          agent-eval compare
+          --baseline baselines/main.json
+          --candidate reports/latest.json
+          --min-pass-rate 0.90
+          --max-latency-delta-ms 2000
+          --markdown-out reports/pr_comment.md
+      - name: HTML report
+        run: agent-eval report --input reports/latest.json --out reports/report.html

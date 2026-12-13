@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-stress-eval"
+version = "0.1.0"
+description = "Multi-turn stress tests and CI regression gates for LangGraph and voice agents."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Clément Leprêtre", email = "119865960+ClementLptr@users.noreply.github.com" }]
+requires-python = ">=3.11"
+keywords = ["langgraph", "llm", "evaluation", "voice-agent", "ci"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Typing :: Typed",
+]
+dependencies = [
+  "langgraph>=0.2.60",
+  "langchain-core>=0.3",
+  "pydantic>=2.6",
+  "pyyaml>=6",
+  "typer>=0.12",
+  "rich>=13.7",
+  "httpx>=0.27",
+  "websockets>=12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+agent-eval = "agent_stress_eval.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/ClementLptr/agent-stress-eval"
+Repository = "https://github.com/ClementLptr/agent-stress-eval"
+Issues = "https://github.com/ClementLptr/agent-stress-eval/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+# Typer's documented style is `Option(...)` in the signature.
+"src/agent_stress_eval/cli.py" = ["B008"]
